@@ -30,9 +30,10 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
-// The first letter of the flavor name must be in uppercase
-if (new File("${projectDir}/google-services.json").exists() && (getGradle().getStartParameter().getTaskRequests().toString().contains("Stbeta") ||
-        getGradle().getStartParameter().getTaskRequests().toString().contains("Ststable"))) {
+// The upstream Firebase configuration is registered for the official package names.
+def requestedTasks = gradle.startParameter.taskRequests.toString()
+if (new File("${projectDir}/google-services.json").exists() && !requestedTasks.contains("ProxyFix") &&
+        (requestedTasks.contains("Stbeta") || requestedTasks.contains("Ststable"))) {
     // Google Services Gradle plugin (transforms google-services.json file)
     apply plugin: 'com.google.gms.google-services'
 
@@ -57,7 +58,7 @@ android {
         applicationId "app.smarttube"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
-        versionCode 2470
+        versionCode 2471
         versionName "32.80"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
@@ -116,6 +117,13 @@ android {
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }
+        }
+        proxyFix {
+            initWith release
+            matchingFallbacks = ['release']
+            signingConfig signingConfigs.debug
+            applicationIdSuffix ".proxyfix"
+            versionNameSuffix "-proxyfix.2"
         }
     }
 

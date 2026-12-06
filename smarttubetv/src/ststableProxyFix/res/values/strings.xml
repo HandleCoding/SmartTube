@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">SmartTube Proxy Fix</string>
+    <string name="search_authority" translatable="false">org.smarttube.stable.proxyfix</string>
+</resources>
